@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Berita;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class BeritaController extends Controller
 {
@@ -12,12 +13,26 @@ class BeritaController extends Controller
      */
     public function index()
     {
-        if (auth()->user()->role === 'admin' || auth()->user()->role === 'guru') {
-            $berita = Berita::with('user')->latest()->get();
+        $query = Berita::with('user')->latest();
+
+        if (!auth()->check() || !in_array(auth()->user()->role, ['admin', 'guru'])) {
+            $query->where('status', 'published');
+            if (request('search')) {
+                $query->where(function ($search) {
+                    $search->where('judul', 'like', '%' . request('search') . '%')
+                        ->orWhere('excerpt', 'like', '%' . request('search') . '%');
+                });
+            }
         } else {
-            $berita = Berita::where('user_id', auth()->id())->latest()->get();
+            if (request('status')) {
+                $query->where('status', request('status'));
+            }
+            if (request('search')) {
+                $query->where('judul', 'like', '%' . request('search') . '%');
+            }
         }
 
+        $berita = $query->paginate(10)->withQueryString();
         return view('berita.index', compact('berita'));
     }
 
@@ -26,7 +41,11 @@ class BeritaController extends Controller
      */
     public function create()
     {
-        return view('berita.create');
+        return view('berita.form', [
+            'title' => 'Tambah Berita',
+            'action' => route('admin.berita.store'),
+            'berita' => null,
+        ]);
     }
 
     /**
@@ -34,16 +53,24 @@ class BeritaController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'judul' => 'required|string|max:255',
             'isi' => 'required|string',
-            'tanggal' => 'required|date',
+            'tanggal' => 'nullable|date',
             'status' => 'required|in:draft,published',
+            'excerpt' => 'nullable|string|max:500',
+            'gambar' => 'nullable|image|max:2048',
         ]);
+        $data['user_id'] = auth()->id();
+        $data['tanggal'] = $data['tanggal'] ?? now()->toDateString();
+        $data['slug'] = Str::slug($data['judul']);
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $request->file('gambar')->store('berita', 'public');
+        }
 
-        Berita::create(array_merge($request->all(), ['user_id' => auth()->id()]));
+        Berita::create($data);
 
-        return redirect()->route('berita.index')->with('success', 'Berita berhasil ditambahkan.');
+        return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil ditambahkan.');
     }
 
     /**
@@ -51,7 +78,18 @@ class BeritaController extends Controller
      */
     public function show(Berita $berita)
     {
-        return view('berita.show', compact('berita'));
+        if ($berita->status !== 'published' && (!auth()->check() || !in_array(auth()->user()->role, ['admin', 'guru']))) {
+            abort(404);
+        }
+
+        $related = Berita::with('user')
+            ->where('status', 'published')
+            ->whereKeyNot($berita->id)
+            ->latest()
+            ->take(3)
+            ->get();
+
+        return view('berita.show', compact('berita', 'related'));
     }
 
     /**
@@ -59,12 +97,13 @@ class BeritaController extends Controller
      */
     public function edit(Berita $berita)
     {
-        // Hanya admin/guru atau pemilik yang bisa edit
-        if (auth()->user()->role !== 'admin' && auth()->user()->role !== 'guru' && auth()->id() !== $berita->user_id) {
-            abort(403);
-        }
+        abort_unless(auth()->user()->role === 'admin', 403);
 
-        return view('berita.edit', compact('berita'));
+        return view('berita.form', [
+            'title' => 'Edit Berita',
+            'action' => route('admin.berita.update', $berita),
+            'berita' => $berita,
+        ]);
     }
 
     /**
@@ -72,16 +111,25 @@ class BeritaController extends Controller
      */
     public function update(Request $request, Berita $berita)
     {
-        $request->validate([
+        abort_unless(auth()->user()->role === 'admin', 403);
+
+        $data = $request->validate([
             'judul' => 'required|string|max:255',
             'isi' => 'required|string',
-            'tanggal' => 'required|date',
+            'tanggal' => 'nullable|date',
             'status' => 'required|in:draft,published',
+            'excerpt' => 'nullable|string|max:500',
+            'gambar' => 'nullable|image|max:2048',
         ]);
+        $data['tanggal'] = $data['tanggal'] ?? $berita->tanggal;
+        $data['slug'] = Str::slug($data['judul']);
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $request->file('gambar')->store('berita', 'public');
+        }
 
-        $berita->update($request->all());
+        $berita->update($data);
 
-        return redirect()->route('berita.index')->with('success', 'Berita berhasil diperbarui.');
+        return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil diperbarui.');
     }
 
     /**
@@ -89,8 +137,10 @@ class BeritaController extends Controller
      */
     public function destroy(Berita $berita)
     {
+        abort_unless(auth()->user()->role === 'admin', 403);
+
         $berita->delete();
 
-        return redirect()->route('berita.index')->with('success', 'Berita berhasil dihapus.');
+        return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil dihapus.');
     }
 }

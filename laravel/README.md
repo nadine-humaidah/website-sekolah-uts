@@ -1,59 +1,111 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Website Sekolah SMAN Nusantara
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi website sekolah berbasis Laravel untuk menampilkan informasi dan berita sekolah, serta menyediakan portal dengan akses berdasarkan peran pengguna.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Halaman beranda dan profil sekolah yang dapat diakses tanpa login.
+- Daftar berita publik dan halaman detail berita.
+- Login, registrasi, dan pengelolaan profil akun.
+- Dashboard untuk admin, guru, dan siswa.
+- Admin dapat mengelola akun guru dan siswa.
+- Admin dan guru dapat membuat, melihat, mengubah, dan menghapus berita.
+- Data contoh akun dan berita untuk pengembangan lokal.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Teknologi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.2 atau lebih baru
+- Laravel 12
+- SQLite (database bawaan untuk pengembangan lokal)
+- Node.js dan npm
+- Vite dan Tailwind CSS
 
-## Learning Laravel
+## Persiapan
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Pastikan PHP, Composer, Node.js, dan npm sudah terpasang. Jalankan perintah berikut dari folder `laravel`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Instalasi lokal di Windows PowerShell
 
-## Laravel Sponsors
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+if (-not (Test-Path database\database.sqlite)) {
+    New-Item -ItemType File -Path database\database.sqlite | Out-Null
+}
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+composer install
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
 
-### Premium Partners
+npm install
+npm run build
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Konfigurasi `.env.example` menggunakan SQLite. Jika menggunakan database lain, sesuaikan konfigurasi `DB_*` di file `.env` sebelum menjalankan migrasi.
 
-## Contributing
+### Menjalankan aplikasi
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Buka dua terminal dari folder `laravel`.
 
-## Code of Conduct
+Terminal pertama:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```powershell
+php artisan serve
+```
 
-## Security Vulnerabilities
+Terminal kedua:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```powershell
+npm run dev
+```
 
-## License
+Buka alamat yang ditampilkan oleh Artisan, biasanya <http://127.0.0.1:8000>.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Akun demo
+
+Akun berikut dibuat oleh seeder untuk keperluan pengembangan lokal:
+
+| Peran | Email | Password |
+|---|---|---|
+| Admin | `admin@sekolah.sch.id` | `password` |
+| Guru | `guru@sekolah.sch.id` | `password` |
+| Siswa | `siswa@sekolah.sch.id` | `password` |
+
+Jalankan `php artisan db:seed` untuk membuat atau memperbarui akun demo dan berita contoh. Seeder berita dapat dijalankan sendiri dengan `php artisan db:seed --class=BeritaSeeder`.
+
+> Jangan gunakan akun dan password demo di lingkungan produksi. Ganti atau hapus akun tersebut sebelum aplikasi dipublikasikan.
+
+## Halaman utama
+
+| Halaman | URL |
+|---|---|
+| Beranda | `/` |
+| Profil sekolah | `/profil` |
+| Daftar berita | `/berita` |
+| Login | `/login` |
+| Dashboard admin | `/dashboard` |
+| Dashboard guru | `/guru/dashboard` |
+| Dashboard siswa | `/siswa/dashboard` |
+| Manajemen berita | `/admin/berita` |
+| Manajemen guru | `/admin/guru` |
+| Manajemen siswa | `/admin/siswa` |
+
+Halaman dashboard dan manajemen memerlukan login. Hak akses manajemen berita diberikan kepada admin dan guru; manajemen akun guru/siswa hanya untuk admin.
+
+## Pengujian
+
+Jalankan seluruh pengujian dengan:
+
+```powershell
+php artisan test
+```
+
+## Struktur penting
+
+- `app/Http/Controllers/` — controller halaman, autentikasi, dashboard, dan data.
+- `app/Models/` — model pengguna dan berita.
+- `database/migrations/` — struktur tabel.
+- `database/seeders/` — akun demo dan berita contoh.
+- `resources/views/` — template Blade.
+- `routes/web.php` — rute halaman website.
+- `routes/auth.php` — rute autentikasi.

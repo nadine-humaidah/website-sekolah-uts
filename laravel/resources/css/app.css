@@ -1,3 +1,79 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+[x-cloak] { display: none !important; }
+
+@layer components {
+    .school-card {
+        @apply rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300;
+    }
+    .school-card:hover {
+        @apply -translate-y-1 shadow-lg;
+    }
+
+    .organization-chart {
+        @apply min-w-[720px] px-8 py-8;
+        background:
+            linear-gradient(135deg, transparent 0 10%, rgba(203, 213, 225, .18) 10.1% 10.3%, transparent 10.4% 100%),
+            linear-gradient(315deg, transparent 0 10%, rgba(203, 213, 225, .18) 10.1% 10.3%, transparent 10.4% 100%),
+            linear-gradient(180deg, #f8fafc, #eff6fa);
+    }
+
+    .organization-chart-level {
+        @apply relative flex items-stretch justify-center gap-3 pt-8;
+    }
+
+    .organization-chart-level.is-root {
+        @apply pt-0;
+    }
+
+    .organization-chart-level + .organization-chart-level {
+        @apply mt-6;
+    }
+
+    .organization-chart-level:not(.is-root)::before {
+        content: "";
+        @apply absolute left-[5%] right-[5%] top-0 border-t-2 border-amber-500;
+    }
+
+    .organization-chart-level:not(.is-root)::after {
+        content: "";
+        @apply absolute -top-6 left-1/2 h-6 border-l-2 border-amber-500;
+    }
+
+    .organization-chart-node {
+        @apply relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-sky-200 bg-white text-center shadow-sm;
+        max-width: 13rem;
+    }
+
+    .organization-chart-level:not(.is-root) .organization-chart-node::before {
+        content: "";
+        @apply absolute -top-8 left-1/2 h-8 border-l-2 border-amber-500;
+    }
+
+    .organization-chart-role {
+        @apply flex min-h-16 items-center justify-center gap-2 bg-blue-950 px-3 py-2 text-sm font-bold uppercase leading-tight text-white;
+    }
+
+    .organization-chart-avatar {
+        @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-amber-400 bg-white text-blue-900;
+    }
+
+    .organization-chart-name {
+        @apply flex flex-1 items-center justify-center bg-sky-100 px-3 py-2 text-sm font-medium leading-snug text-gray-800;
+    }
+
+    .organization-chart-node.is-root {
+        @apply border-amber-400;
+    }
+
+    .organization-chart-node.is-root .organization-chart-role {
+        @apply bg-amber-500 text-white;
+    }
+
+    .organization-chart-node.is-root .organization-chart-name {
+        @apply bg-amber-100 font-semibold;
+    }
+}
+

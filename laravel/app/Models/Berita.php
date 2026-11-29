@@ -15,6 +15,9 @@ class Berita extends Model
         'tanggal',
         'user_id',
         'status',
+        'slug',
+        'excerpt',
+        'gambar',
     ];
 
     public function user()

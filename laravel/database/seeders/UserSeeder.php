@@ -9,23 +9,20 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::create([
+        User::updateOrCreate(['email' => 'admin@sekolah.sch.id'], [
             'name' => 'Admin Sekolah',
-            'email' => 'admin@sekolah.sch.id',
             'password' => bcrypt('password'),
             'role' => 'admin',
         ]);
 
-        User::create([
+        User::updateOrCreate(['email' => 'guru@sekolah.sch.id'], [
             'name' => 'Guru PKN',
-            'email' => 'guru@sekolah.sch.id',
             'password' => bcrypt('password'),
             'role' => 'guru',
         ]);
 
-        User::create([
+        User::updateOrCreate(['email' => 'siswa@sekolah.sch.id'], [
             'name' => 'Siswa XII RPL',
-            'email' => 'siswa@sekolah.sch.id',
             'password' => bcrypt('password'),
             'role' => 'siswa',
         ]);
