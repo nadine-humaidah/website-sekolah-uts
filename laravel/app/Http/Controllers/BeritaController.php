@@ -14,8 +14,9 @@ class BeritaController extends Controller
     public function index()
     {
         $query = Berita::with('user')->latest();
+        $role = auth()->user()->role ?? null;
 
-        if (!auth()->check() || !in_array(auth()->user()->role, ['admin', 'guru'])) {
+        if (!in_array($role, ['admin', 'guru', 'staff'], true)) {
             $query->where('status', 'published');
             if (request('search')) {
                 $query->where(function ($search) {
@@ -43,8 +44,9 @@ class BeritaController extends Controller
     {
         return view('berita.form', [
             'title' => 'Tambah Berita',
-            'action' => route('admin.berita.store'),
+            'action' => route(auth()->user()->role === 'staff' ? 'staff.berita.store' : 'admin.berita.store'),
             'berita' => null,
+            'indexRoute' => auth()->user()->role === 'staff' ? 'staff.berita.index' : 'admin.berita.index',
         ]);
     }
 
@@ -70,7 +72,9 @@ class BeritaController extends Controller
 
         Berita::create($data);
 
-        return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil ditambahkan.');
+        $indexRoute = auth()->user()->role === 'staff' ? 'staff.berita.index' : 'admin.berita.index';
+
+        return redirect()->route($indexRoute)->with('success', 'Berita berhasil ditambahkan.');
     }
 
     /**
@@ -78,7 +82,7 @@ class BeritaController extends Controller
      */
     public function show(Berita $berita)
     {
-        if ($berita->status !== 'published' && (!auth()->check() || !in_array(auth()->user()->role, ['admin', 'guru']))) {
+        if ($berita->status !== 'published' && (!auth()->check() || !in_array(auth()->user()->role, ['admin', 'guru', 'staff'], true))) {
             abort(404);
         }
 

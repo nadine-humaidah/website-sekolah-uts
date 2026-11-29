@@ -6,7 +6,7 @@
 <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="mb-8">
         <h1 class="text-2xl font-bold text-gray-800">{{ $title }}</h1>
-        <a href="{{ route('admin.berita.index') }}" class="text-blue-600 hover:underline text-sm">
+        <a href="{{ route($indexRoute ?? 'admin.berita.index') }}" class="text-blue-600 hover:underline text-sm">
             <i class="fas fa-arrow-left mr-1"></i> Kembali
         </a>
     </div>
@@ -56,7 +56,7 @@
             </div>
 
             <div class="flex justify-end gap-3 pt-4">
-                <a href="{{ route('admin.berita.index') }}" class="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition">Batal</a>
+                <a href="{{ route($indexRoute ?? 'admin.berita.index') }}" class="px-5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition">Batal</a>
                 <button type="submit" class="px-6 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 transition">
                     {{ $berita ? 'Update Berita' : 'Simpan Berita' }}
                 </button>

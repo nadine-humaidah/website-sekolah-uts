@@ -14,7 +14,9 @@ class StrukturOrganisasiController extends Controller
             ->orderBy('id')
             ->paginate(20);
 
-        return view('struktur-organisasi.index', compact('strukturOrganisasi'));
+        $staffRoutes = auth()->user()->role === 'staff';
+
+        return view('struktur-organisasi.index', compact('strukturOrganisasi', 'staffRoutes'));
     }
 
     public function create()
@@ -44,10 +46,14 @@ class StrukturOrganisasiController extends Controller
 
     public function edit(StrukturOrganisasi $strukturOrganisasi)
     {
+        $staffRoutes = auth()->user()->role === 'staff';
+        $prefix = $staffRoutes ? 'staff' : 'admin';
+
         return view('struktur-organisasi.form', [
             'title' => 'Edit Struktur Organisasi',
-            'action' => route('admin.struktur-organisasi.update', $strukturOrganisasi),
+            'action' => route($prefix.'.struktur-organisasi.update', $strukturOrganisasi),
             'strukturOrganisasi' => $strukturOrganisasi,
+            'staffRoutes' => $staffRoutes,
         ]);
     }
 
@@ -63,7 +69,11 @@ class StrukturOrganisasiController extends Controller
 
         $strukturOrganisasi->update($data);
 
-        return redirect()->route('admin.struktur-organisasi.index')
+        $indexRoute = auth()->user()->role === 'staff'
+            ? 'staff.struktur-organisasi.index'
+            : 'admin.struktur-organisasi.index';
+
+        return redirect()->route($indexRoute)
             ->with('success', 'Data struktur organisasi berhasil diperbarui.');
     }
 

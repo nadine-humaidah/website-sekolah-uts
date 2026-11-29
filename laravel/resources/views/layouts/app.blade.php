@@ -96,16 +96,28 @@
                             <a href="{{ route('admin.staff.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-id-badge mr-3"></i> Manajemen Staf</a>
                             <a href="{{ route('profil.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-building mr-3"></i> Profil Sekolah</a>
                             <a href="{{ route('admin.struktur-organisasi.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-sitemap mr-3"></i> Struktur Organisasi</a>
+                            <a href="{{ route('staff.academic.schedules') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-calendar-days mr-3"></i> Jadwal Pelajaran</a>
+                            <a href="{{ route('academic.grades') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-pen-to-square mr-3"></i> Input Nilai</a>
                         @elseif(auth()->user()->role === 'guru')
                             <a href="{{ route('guru.dashboard') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700 active"><i class="fas fa-tachometer-alt mr-3 text-indigo-600"></i> Dashboard Guru</a>
                             <a href="{{ route('admin.berita.create') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-edit mr-3"></i> Tulis Berita</a>
                             <a href="{{ route('admin.berita.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-newspaper mr-3"></i> Berita Saya</a>
+                            <a href="{{ route('academic.grades') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-pen-to-square mr-3"></i> Input Nilai</a>
+                            <a href="{{ route('guru.academic.schedules') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-calendar-days mr-3"></i> Jadwal & Presensi</a>
                         @elseif(auth()->user()->role === 'siswa')
                             <a href="{{ route('siswa.dashboard') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700 active"><i class="fas fa-tachometer-alt mr-3 text-green-600"></i> Dashboard Siswa</a>
+                            <a href="{{ route('siswa.academic.schedule') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-calendar-days mr-3"></i> Jadwal & Presensi</a>
+                            <a href="{{ route('siswa.report-card') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-file-lines mr-3"></i> Rapor Saya</a>
                             <a href="{{ route('berita.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-newspaper mr-3"></i> Baca Berita</a>
                             <a href="{{ route('profil.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-building mr-3"></i> Profil Sekolah</a>
                         @elseif(auth()->user()->role === 'staff')
-                            <a href="{{ route('dashboard') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-tachometer-alt mr-3"></i> Dashboard Staf</a>
+                            <a href="{{ route('staff.dashboard') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-tachometer-alt mr-3"></i> Dashboard Staf</a>
+                            <a href="{{ route('staff.ppdb.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-user-graduate mr-3"></i> Verifikasi PPDB</a>
+                            <a href="{{ route('staff.siswa.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-users mr-3"></i> Data Siswa</a>
+                            <a href="{{ route('staff.academic.schedules') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-calendar-days mr-3"></i> Jadwal & Presensi</a>
+                            <a href="{{ route('academic.grades') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-pen-to-square mr-3"></i> Input Nilai</a>
+                            <a href="{{ route('staff.berita.create') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-bullhorn mr-3"></i> Buat Pengumuman</a>
+                            <a href="{{ route('staff.struktur-organisasi.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-sitemap mr-3"></i> Struktur Organisasi</a>
                             <a href="{{ route('profil.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-building mr-3"></i> Profil Sekolah</a>
                             <a href="{{ route('berita.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-newspaper mr-3"></i> Berita</a>
                         @endif

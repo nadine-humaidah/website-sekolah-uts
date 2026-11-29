@@ -18,12 +18,14 @@ class SiswaController extends Controller
             });
         }
         $siswa = $query->paginate(10)->withQueryString();
-        return view('siswa.index', compact('siswa'));
+        $staffRoutes = auth()->user()->role === 'staff';
+
+        return view('siswa.index', compact('siswa', 'staffRoutes'));
     }
 
     public function create()
     {
-        return view('siswa.form', ['title' => 'Tambah Siswa', 'action' => route('admin.siswa.store'), 'siswa' => null]);
+        return view('siswa.form', ['title' => 'Tambah Siswa', 'action' => route('admin.siswa.store'), 'siswa' => null, 'staffRoutes' => false]);
     }
 
     public function store(Request $request)
@@ -42,7 +44,11 @@ class SiswaController extends Controller
     public function edit(User $siswa)
     {
         abort_unless($siswa->role === 'siswa', 404);
-        return view('siswa.form', ['title' => 'Edit Siswa', 'action' => route('admin.siswa.update', $siswa), 'siswa' => $siswa]);
+        $staffRoutes = auth()->user()->role === 'staff';
+        $action = route($staffRoutes ? 'staff.siswa.update' : 'admin.siswa.update', $siswa);
+        $classrooms = \App\Models\Classroom::orderBy('name')->get();
+
+        return view('siswa.form', compact('siswa', 'staffRoutes', 'action', 'classrooms') + ['title' => 'Edit Siswa']);
     }
 
     public function update(Request $request, User $siswa)
@@ -52,13 +58,20 @@ class SiswaController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($siswa->id)],
             'password' => ['nullable', 'string', 'min:8'],
+            'nisn' => ['nullable', 'digits:10', Rule::unique('users', 'nisn')->ignore($siswa->id)],
+            'classroom_id' => ['nullable', 'exists:classrooms,id'],
         ]);
+        if (auth()->user()->role === 'staff') {
+            unset($data['password']);
+        }
         if (empty($data['password'])) {
             unset($data['password']);
         }
         $siswa->update($data);
 
-        return redirect()->route('admin.siswa.index')->with('success', 'Siswa berhasil diperbarui.');
+        $indexRoute = auth()->user()->role === 'staff' ? 'staff.siswa.index' : 'admin.siswa.index';
+
+        return redirect()->route($indexRoute)->with('success', 'Siswa berhasil diperbarui.');
     }
 
     public function destroy(User $siswa)

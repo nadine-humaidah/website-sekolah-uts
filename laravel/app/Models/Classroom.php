@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Classroom extends Model
+{
+    protected $fillable = ['name'];
+
+    public function students(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
+
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(ClassSchedule::class);
+    }
+}

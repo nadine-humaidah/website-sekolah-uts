@@ -34,8 +34,18 @@
             </a>
         </div>
     @endif
+    @if(auth()->user()->role === 'staff')
+        <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <a href="{{ route('staff.ppdb.index') }}" class="school-card p-5"><div class="font-bold">Verifikasi PPDB</div><div class="mt-1 text-sm text-gray-500">Tinjau data pendaftar baru</div></a>
+            <a href="{{ route('staff.siswa.index') }}" class="school-card p-5"><div class="font-bold">Data Siswa</div><div class="mt-1 text-sm text-gray-500">Perbarui biodata dan kelas</div></a>
+            <a href="{{ route('staff.academic.schedules') }}" class="school-card p-5"><div class="font-bold">Jadwal Pelajaran</div><div class="mt-1 text-sm text-gray-500">Atur jadwal per kelas</div></a>
+            <a href="{{ route('academic.grades') }}" class="school-card p-5"><div class="font-bold">Input Nilai</div><div class="mt-1 text-sm text-gray-500">Kelola nilai rapor siswa</div></a>
+            <a href="{{ route('staff.berita.create') }}" class="school-card p-5"><div class="font-bold">Buat Pengumuman</div><div class="mt-1 text-sm text-gray-500">Terbitkan info administrasi</div></a>
+        </div>
+    @endif
 
     <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        @if(auth()->user()->role !== 'staff')
         <a href="{{ route('profil.index') }}" class="school-card flex items-center gap-4 p-5">
             <span class="rounded-xl bg-purple-100 p-3 text-purple-600"><i class="fas fa-school"></i></span>
             <div>
@@ -44,6 +54,7 @@
             </div>
             <i class="fas fa-arrow-right ml-auto text-gray-400"></i>
         </a>
+        @endif
         <a href="{{ route('berita.index') }}" class="school-card flex items-center gap-4 p-5">
             <span class="rounded-xl bg-blue-100 p-3 text-blue-600"><i class="fas fa-newspaper"></i></span>
             <div>
@@ -55,49 +66,45 @@
     </div>
 
     <!-- Statistik Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500">Total User</p>
-                    <h3 class="text-2xl font-bold">{{ $stats['total_user'] ?? 0 }}</h3>
+    @if(auth()->user()->role === 'staff')
+        <div class="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+            @foreach([
+                ['Pendaftar Menunggu', $stats['pending_ppdb'], 'fa-user-clock', 'bg-amber-100 text-amber-600'],
+                ['Total Siswa Aktif', $stats['total_siswa'], 'fa-users', 'bg-blue-100 text-blue-600'],
+                ['Total Guru', $stats['total_guru'], 'fa-chalkboard-teacher', 'bg-indigo-100 text-indigo-600'],
+                ['Pengumuman Terbit', $stats['published_announcements'], 'fa-bullhorn', 'bg-green-100 text-green-600'],
+            ] as [$label, $value, $icon, $colors])
+                <div class="rounded-xl border border-gray-200 bg-white p-6 shadow">
+                    <div class="flex items-center justify-between">
+                        <div><p class="text-sm text-gray-500">{{ $label }}</p><h3 class="text-2xl font-bold">{{ $value }}</h3></div>
+                        <div class="rounded-lg p-3 {{ $colors }}"><i class="fas {{ $icon }} text-xl"></i></div>
+                    </div>
                 </div>
-                <div class="bg-blue-100 text-blue-600 p-3 rounded-lg">
-                    <i class="fas fa-users text-xl"></i>
-                </div>
+            @endforeach
+        </div>
+    @else
+        <div class="mb-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow">
+                <p class="text-sm text-gray-500">Total User</p><h3 class="text-2xl font-bold">{{ $stats['total_user'] ?? 0 }}</h3>
+            </div>
+            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow">
+                <p class="text-sm text-gray-500">Total Guru</p><h3 class="text-2xl font-bold">{{ $stats['total_guru'] ?? 0 }}</h3>
+            </div>
+            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow">
+                <p class="text-sm text-gray-500">Berita Terbit</p><h3 class="text-2xl font-bold">{{ $stats['total_berita'] ?? 0 }}</h3>
             </div>
         </div>
-        <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500">Total Guru</p>
-                    <h3 class="text-2xl font-bold">{{ $stats['total_guru'] ?? 0 }}</h3>
-                </div>
-                <div class="bg-indigo-100 text-indigo-600 p-3 rounded-lg">
-                    <i class="fas fa-chalkboard-teacher text-xl"></i>
-                </div>
-            </div>
-        </div>
-        <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500">Berita Terbit</p>
-                    <h3 class="text-2xl font-bold">{{ $stats['total_berita'] ?? 0 }}</h3>
-                </div>
-                <div class="bg-green-100 text-green-600 p-3 rounded-lg">
-                    <i class="fas fa-newspaper text-xl"></i>
-                </div>
-            </div>
-        </div>
-    </div>
+    @endif
 
     <!-- Aktivitas Berita Terbaru -->
     <div class="bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
             <h2 class="text-lg font-bold text-gray-800">Aktivitas Berita Terbaru</h2>
-            <a href="{{ route('admin.berita.create') }}" class="bg-blue-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-blue-700 transition">
+            @if(in_array(auth()->user()->role, ['admin', 'guru', 'staff']))
+            <a href="{{ route(auth()->user()->role === 'staff' ? 'staff.berita.create' : 'admin.berita.create') }}" class="bg-blue-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-blue-700 transition">
                 <i class="fas fa-plus mr-1"></i> Tambah Berita
             </a>
+            @endif
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left">

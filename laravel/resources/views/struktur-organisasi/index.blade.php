@@ -9,9 +9,9 @@
             <h1 class="text-2xl font-bold text-gray-800">Struktur Organisasi</h1>
             <p class="mt-1 text-sm text-gray-500">Kelola jabatan dan nama yang ditampilkan pada halaman profil sekolah.</p>
         </div>
-        <a href="{{ route('admin.struktur-organisasi.create') }}" class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700">
+        @unless($staffRoutes)<a href="{{ route('admin.struktur-organisasi.create') }}" class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700">
             <i class="fas fa-plus"></i> Tambah Data
-        </a>
+        </a>@endunless
     </div>
 
     <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow">
@@ -34,12 +34,12 @@
                             <td class="px-5 py-4 font-medium text-gray-800">{{ $item->jabatan }}</td>
                             <td class="px-5 py-4 text-gray-700">{{ $item->nama }}</td>
                             <td class="whitespace-nowrap px-5 py-4 text-center">
-                                <a href="{{ route('admin.struktur-organisasi.edit', $item) }}" class="mr-3 font-medium text-blue-600 hover:text-blue-800">Edit</a>
-                                <form action="{{ route('admin.struktur-organisasi.destroy', $item) }}" method="POST" class="inline">
+                                <a href="{{ route($staffRoutes ? 'staff.struktur-organisasi.edit' : 'admin.struktur-organisasi.edit', $item) }}" class="mr-3 font-medium text-blue-600 hover:text-blue-800">Edit</a>
+                                @unless($staffRoutes)<form action="{{ route('admin.struktur-organisasi.destroy', $item) }}" method="POST" class="inline">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="font-medium text-red-600 hover:text-red-800" onclick="return confirm('Hapus data jabatan ini?')">Hapus</button>
-                                </form>
+                                </form>@endunless
                             </td>
                         </tr>
                     @empty

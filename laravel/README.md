@@ -8,8 +8,11 @@ Aplikasi website sekolah berbasis Laravel untuk menampilkan informasi dan berita
 - Daftar berita publik dan halaman detail berita.
 - Login, registrasi, dan pengelolaan profil akun.
 - Dashboard untuk admin, guru, dan siswa.
-- Admin dapat mengelola akun guru dan siswa.
-- Admin dan guru dapat membuat, melihat, mengubah, dan menghapus berita.
+- Dashboard tata usaha dengan statistik PPDB, siswa, guru, dan pengumuman.
+- Staff dapat memverifikasi PPDB, memperbarui biodata siswa dan struktur organisasi, serta membuat draft/pengumuman terbit tanpa akses ke pengelolaan akun admin.
+- Jadwal pelajaran per kelas, presensi siswa, input nilai per mata pelajaran/semester, dan rapor siswa yang dapat dicetak dari browser.
+- Admin dapat mengelola akun guru, siswa, dan staff.
+- Admin dan guru dapat mengelola berita; staff dapat membuat pengumuman dalam status draft atau published.
 - Data contoh akun dan berita untuk pengembangan lokal.
 
 ## Teknologi
@@ -86,11 +89,17 @@ Jalankan `php artisan db:seed` untuk membuat atau memperbarui akun demo dan beri
 | Dashboard admin | `/dashboard` |
 | Dashboard guru | `/guru/dashboard` |
 | Dashboard siswa | `/siswa/dashboard` |
+| Dashboard staff | `/staff/dashboard` |
+| Pengelolaan PPDB staff | `/staff/ppdb` |
+| Jadwal pelajaran | `/staff/akademik/jadwal` |
+| Input nilai | `/akademik/nilai` |
+| Jadwal siswa | `/siswa/jadwal` |
+| Cetak rapor | `/siswa/rapor` |
 | Manajemen berita | `/admin/berita` |
 | Manajemen guru | `/admin/guru` |
 | Manajemen siswa | `/admin/siswa` |
 
-Halaman dashboard dan manajemen memerlukan login. Hak akses manajemen berita diberikan kepada admin dan guru; manajemen akun guru/siswa hanya untuk admin.
+Halaman dashboard dan manajemen memerlukan login. Guru mengisi presensi untuk jadwal yang ditugaskan kepadanya dan memasukkan nilai untuk mata pelajaran/kelas yang diajar. Staff mengelola operasional TU, sedangkan pengelolaan akun staff tetap khusus admin. Rapor siswa hanya menampilkan nilai akun siswa yang sedang login dan dapat dicetak melalui dialog cetak browser.
 
 ## Pengujian
 

@@ -27,7 +27,9 @@ class AdminPpdbController extends Controller
 
         $pendaftar = $query->paginate(12)->withQueryString();
 
-        return view('ppdb.admin-index', compact('pendaftar'));
+        $staffRoutes = auth()->user()->role === 'staff';
+
+        return view('ppdb.admin-index', compact('pendaftar', 'staffRoutes'));
     }
 
     public function updateStatus(Request $request, PpdbPendaftaran $pendaftaran)
@@ -38,7 +40,9 @@ class AdminPpdbController extends Controller
 
         $pendaftaran->update($data);
 
-        return redirect()->route('admin.ppdb.index')
+        $indexRoute = auth()->user()->role === 'staff' ? 'staff.ppdb.index' : 'admin.ppdb.index';
+
+        return redirect()->route($indexRoute)
             ->with('success', 'Status pendaftaran berhasil diperbarui.');
     }
 }

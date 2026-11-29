@@ -7,8 +7,8 @@
     <div class="flex justify-between items-center mb-8">
         <h1 class="text-2xl font-bold text-gray-800">Manajemen Berita</h1>
         @auth
-            @if(in_array(auth()->user()->role, ['admin', 'guru']))
-                <a href="{{ route('admin.berita.create') }}" class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition flex items-center gap-2">
+            @if(in_array(auth()->user()->role, ['admin', 'guru', 'staff']))
+                <a href="{{ route(auth()->user()->role === 'staff' ? 'staff.berita.create' : 'admin.berita.create') }}" class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition flex items-center gap-2">
                     <i class="fas fa-plus"></i> Tambah Berita
                 </a>
             @endif

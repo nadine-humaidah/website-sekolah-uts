@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Berita;
+use App\Models\PpdbPendaftaran;
 use App\Models\User;
 
 class DashboardController extends Controller
@@ -14,6 +15,10 @@ class DashboardController extends Controller
      */
     public function index()
     {
+        if (auth()->user()->role === 'staff') {
+            return redirect()->route('staff.dashboard');
+        }
+
         $stats = [
             'total_user'   => User::count(),
             'total_guru'   => User::where('role', 'guru')->count(),
@@ -47,6 +52,19 @@ class DashboardController extends Controller
             'total_berita' => Berita::where('status', 'published')->count(),
         ];
         $recentBerita = Berita::with('user')->where('status', 'published')->latest()->take(5)->get();
+
+        return view('dashboard', compact('stats', 'recentBerita'));
+    }
+
+    public function staffDashboard()
+    {
+        $stats = [
+            'pending_ppdb' => PpdbPendaftaran::where('status', 'menunggu')->count(),
+            'total_siswa' => User::where('role', 'siswa')->count(),
+            'total_guru' => User::where('role', 'guru')->count(),
+            'published_announcements' => Berita::where('status', 'published')->count(),
+        ];
+        $recentBerita = Berita::with('user')->latest()->take(5)->get();
 
         return view('dashboard', compact('stats', 'recentBerita'));
     }

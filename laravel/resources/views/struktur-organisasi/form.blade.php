@@ -6,7 +6,7 @@
 <div class="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
     <div class="mb-6">
         <h1 class="text-2xl font-bold text-gray-800">{{ $title }}</h1>
-        <a href="{{ route('admin.struktur-organisasi.index') }}" class="mt-2 inline-block text-sm text-blue-600 hover:underline">
+        <a href="{{ route($staffRoutes ? 'staff.struktur-organisasi.index' : 'admin.struktur-organisasi.index') }}" class="mt-2 inline-block text-sm text-blue-600 hover:underline">
             <i class="fas fa-arrow-left mr-1"></i> Kembali ke Struktur Organisasi
         </a>
     </div>
@@ -50,7 +50,7 @@
         </div>
 
         <div class="flex justify-end gap-3 border-t border-gray-100 pt-4">
-            <a href="{{ route('admin.struktur-organisasi.index') }}" class="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-50">Batal</a>
+            <a href="{{ route($staffRoutes ? 'staff.struktur-organisasi.index' : 'admin.struktur-organisasi.index') }}" class="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-50">Batal</a>
             <button type="submit" class="rounded-lg bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-700">Simpan</button>
         </div>
     </form>

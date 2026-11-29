@@ -6,7 +6,7 @@
 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="mb-8">
         <h1 class="text-2xl font-bold text-gray-800">Pendaftar PPDB</h1>
-        <p class="mt-1 text-sm text-gray-500">Data pendaftar hanya dapat dilihat dan dikelola oleh Admin.</p>
+        <p class="mt-1 text-sm text-gray-500">Periksa kelengkapan data dan perbarui status seleksi calon siswa.</p>
     </div>
 
     <form method="GET" class="mb-6 grid grid-cols-1 gap-4 rounded-xl border border-gray-200 bg-white p-5 md:grid-cols-3">
@@ -37,7 +37,7 @@
                         <h2 class="mt-1 text-lg font-bold text-gray-900">{{ $item->nama_lengkap }}</h2>
                         <p class="text-sm text-gray-500">Dikirim {{ $item->created_at->format('d M Y, H:i') }}</p>
                     </div>
-                    <form action="{{ route('admin.ppdb.status', $item) }}" method="POST" class="flex flex-wrap items-center gap-2">
+                    <form action="{{ route($staffRoutes ? 'staff.ppdb.status' : 'admin.ppdb.status', $item) }}" method="POST" class="flex flex-wrap items-center gap-2">
                         @csrf
                         @method('PATCH')
                         <label for="status-{{ $item->id }}" class="sr-only">Status {{ $item->nama_lengkap }}</label>
