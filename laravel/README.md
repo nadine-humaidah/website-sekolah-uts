@@ -1,120 +1,287 @@
 # Website Sekolah SMAN Nusantara
 
-Aplikasi website sekolah berbasis Laravel untuk menampilkan informasi dan berita sekolah, serta menyediakan portal dengan akses berdasarkan peran pengguna.
+<div align="center">
 
-## Fitur
+<img src="public/images/logo-sman-nusantara.png" width="180" alt="Logo SMAN Nusantara">
 
-- Halaman beranda dan profil sekolah yang dapat diakses tanpa login.
-- Daftar berita publik dan halaman detail berita.
-- Login, registrasi, dan pengelolaan profil akun.
-- Dashboard untuk admin, guru, dan siswa.
-- Dashboard tata usaha dengan statistik PPDB, siswa, guru, dan pengumuman.
-- Staff dapat memverifikasi PPDB, memperbarui biodata siswa dan struktur organisasi, serta membuat draft/pengumuman terbit tanpa akses ke pengelolaan akun admin.
-- Jadwal pelajaran per kelas, presensi siswa, input nilai per mata pelajaran/semester, dan rapor siswa yang dapat dicetak dari browser.
-- Admin dapat mengelola akun guru, siswa, dan staff.
-- Admin dan guru dapat mengelola berita; staff dapat membuat pengumuman dalam status draft atau published.
-- Data contoh akun dan berita untuk pengembangan lokal.
+**Portal informasi dan manajemen sekolah berbasis Laravel**
+
+[![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38B2AC?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](#lisensi)
+
+</div>
+
+## Tentang Aplikasi
+
+Website Sekolah SMAN Nusantara adalah aplikasi portal sekolah yang menyediakan informasi publik serta sistem manajemen akademik dan operasional berbasis peran. Aplikasi ini memudahkan publik mencari berita dan profil sekolah, sementara admin, staff, guru, dan siswa mendapatkan fitur sesuai hak akses masing-masing.
+
+## Fitur Utama
+
+### Untuk Publik
+
+- Beranda dan informasi profil sekolah
+- Daftar berita beserta detail artikel
+- Formulir Penerimaan Peserta Didik Baru (PPDB)
+- Struktur organisasi sekolah
+- Desain responsif untuk desktop dan perangkat mobile
+
+### Untuk Pengguna Sistem
+
+| Peran | Fitur |
+| --- | --- |
+| **Admin** | Mengelola guru, siswa, staff, berita, struktur organisasi, dan data PPDB |
+| **Staff** | Mengelola PPDB, siswa, struktur organisasi, jadwal akademik, kelas, berita, dan presensi |
+| **Guru** | Melihat jadwal mengajar, mengisi presensi, dan memasukkan nilai |
+| **Siswa** | Melihat jadwal pelajaran, data nilai, dan rapor yang dapat dicetak |
+
+Fitur akademik mencakup pengelolaan kelas, jadwal per kelas, presensi siswa, nilai mata pelajaran per semester, serta laporan rapor siswa.
 
 ## Teknologi
 
-- PHP 8.2 atau lebih baru
-- Laravel 12
-- SQLite (database bawaan untuk pengembangan lokal)
-- Node.js dan npm
-- Vite dan Tailwind CSS
+| Kategori | Teknologi |
+| --- | --- |
+| Backend | PHP 8.2, Laravel 12 |
+| Frontend | Blade, Tailwind CSS, Alpine.js, Vite |
+| Database | SQLite untuk pengembangan; mendukung database konfigurasi Laravel |
+| Pengujian | PHPUnit |
+| Autentikasi | Laravel Auth dengan pembatasan akses berbasis peran |
 
-## Persiapan
+## Persyaratan
 
-Pastikan PHP, Composer, Node.js, dan npm sudah terpasang. Jalankan perintah berikut dari folder `laravel`.
+Pastikan perangkat telah menyediakan:
 
-### Instalasi lokal di Windows PowerShell
+- PHP **8.2 atau lebih baru**
+- Composer
+- Node.js **20 atau lebih baru** dengan npm
+- Ekstensi PHP umum Laravel: `openssl`, `pdo`, `mbstring`, `tokenizer`, `xml`, `ctype`, `json`, dan `fileinfo`
+- Git
+
+Untuk Windows, pengembangan dapat dijalankan melalui PowerShell.
+
+## Instalasi
+
+### 1. Masuk ke direktori proyek
 
 ```powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+cd laravel
+```
+
+### 2. Instal dependency
+
+```powershell
+composer install
+npm install
+```
+
+### 3. Buat file konfigurasi
+
+```powershell
+Copy-Item .env.example .env
+php artisan key:generate
+```
+
+### 4. Siapkan database SQLite
+
+```powershell
 if (-not (Test-Path database\database.sqlite)) {
     New-Item -ItemType File -Path database\database.sqlite | Out-Null
 }
 
-composer install
-php artisan key:generate
 php artisan migrate --seed
 php artisan storage:link
+```
 
-npm install
+Perintah `--seed` akan membuat akun demo dan data awal berita serta struktur organisasi.
+
+### 5. Build aset frontend
+
+Untuk build satu kali:
+
+```powershell
 npm run build
 ```
 
-Konfigurasi `.env.example` menggunakan SQLite. Jika menggunakan database lain, sesuaikan konfigurasi `DB_*` di file `.env` sebelum menjalankan migrasi.
-
-### Menjalankan aplikasi
-
-Buka dua terminal dari folder `laravel`.
-
-Terminal pertama:
-
-```powershell
-php artisan serve
-```
-
-Terminal kedua:
+Untuk pengembangan dengan hot reload:
 
 ```powershell
 npm run dev
 ```
 
-Buka alamat yang ditampilkan oleh Artisan, biasanya <http://127.0.0.1:8000>.
+### 6. Jalankan aplikasi
 
-## Akun demo
+Buka terminal lain dari folder `laravel`, lalu jalankan:
 
-Akun berikut dibuat oleh seeder untuk keperluan pengembangan lokal:
+```powershell
+php artisan serve
+```
+
+Akses aplikasi melalui <http://127.0.0.1:8000>.
+
+### Menjalankan dalam satu alur pengembangan
+
+Alternatif, jalankan server Laravel dan Vite melalui dua terminal seperti langkah 5 dan 6 agar tampilan selalu terbarui saat development.
+
+## Akun Demo
+
+Akun berikut dibuat otomatis oleh `DatabaseSeeder`.
 
 | Peran | Email | Password |
-|---|---|---|
+| --- | --- | --- |
 | Admin | `admin@sekolah.sch.id` | `password` |
 | Guru | `guru@sekolah.sch.id` | `password` |
 | Siswa | `siswa@sekolah.sch.id` | `password` |
 
-Jalankan `php artisan db:seed` untuk membuat atau memperbarui akun demo dan berita contoh. Seeder berita dapat dijalankan sendiri dengan `php artisan db:seed --class=BeritaSeeder`.
+> [!WARNING]
+> Akun demo hanya untuk pengembangan lokal. Ganti password atau hapus akun demo sebelum aplikasi dipublikasikan.
 
-> Jangan gunakan akun dan password demo di lingkungan produksi. Ganti atau hapus akun tersebut sebelum aplikasi dipublikasikan.
+Sampai saat ini akun Staff dibuat dan dikelola oleh Admin melalui menu **Manajemen Staff**.
 
-## Halaman utama
+## Konfigurasi Database
+
+Secara bawaan, proyek menggunakan SQLite. Pastikan `.env` memiliki konfigurasi berikut:
+
+```dotenv
+DB_CONNECTION=sqlite
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+```
+
+Untuk menggunakan MySQL atau database lain, ubah nilai `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`, kemudian jalankan:
+
+```powershell
+php artisan migrate:fresh --seed
+php artisan storage:link
+```
+
+> [!CAUTION]
+> `migrate:fresh` menghapus seluruh data pada database tujuan. Gunakan hanya pada database development.
+
+## Alur Penggunaan
+
+1. Buka halaman utama untuk melihat profil, berita, dan PPDB.
+2. Isi formulir PPDB sebagai calon peserta didik.
+3. Admin atau staff memeriksa dan memperbarui status pendaftaran.
+4. Admin mengelola akun guru, siswa, dan staff.
+5. Staff mengatur kelas dan jadwal akademik.
+6. Guru mengisi presensi dan nilai.
+7. Siswa melihat jadwal, nilai, serta mencetak rapor dari browser.
+
+## Rute Utama
 
 | Halaman | URL |
-|---|---|
+| --- | --- |
 | Beranda | `/` |
-| Profil sekolah | `/profil` |
-| Daftar berita | `/berita` |
+| Profil Sekolah | `/profil` |
+| PPDB | `/ppdb` |
+| Berita | `/berita` |
 | Login | `/login` |
-| Dashboard admin | `/dashboard` |
-| Dashboard guru | `/guru/dashboard` |
-| Dashboard siswa | `/siswa/dashboard` |
-| Dashboard staff | `/staff/dashboard` |
-| Pengelolaan PPDB staff | `/staff/ppdb` |
-| Jadwal pelajaran | `/staff/akademik/jadwal` |
-| Input nilai | `/akademik/nilai` |
-| Jadwal siswa | `/siswa/jadwal` |
-| Cetak rapor | `/siswa/rapor` |
-| Manajemen berita | `/admin/berita` |
-| Manajemen guru | `/admin/guru` |
-| Manajemen siswa | `/admin/siswa` |
-
-Halaman dashboard dan manajemen memerlukan login. Guru mengisi presensi untuk jadwal yang ditugaskan kepadanya dan memasukkan nilai untuk mata pelajaran/kelas yang diajar. Staff mengelola operasional TU, sedangkan pengelolaan akun staff tetap khusus admin. Rapor siswa hanya menampilkan nilai akun siswa yang sedang login dan dapat dicetak melalui dialog cetak browser.
+| Dashboard Utama | `/dashboard` |
+| Dashboard Guru | `/guru/dashboard` |
+| Jadwal Guru | `/guru/jadwal` |
+| Dashboard Siswa | `/siswa/dashboard` |
+| Jadwal Siswa | `/siswa/jadwal` |
+| Rapor Siswa | `/siswa/rapor` |
+| Dashboard Staff | `/staff/dashboard` |
+| Kelola PPDB | `/staff/ppdb` |
+| Jadwal Akademik | `/staff/akademik/jadwal` |
+| Input Presensi/Nilai | `/akademik/nilai` |
 
 ## Pengujian
 
-Jalankan seluruh pengujian dengan:
+Jalankan seluruh pengujian Laravel:
 
 ```powershell
 php artisan test
 ```
 
-## Struktur penting
+Atau jalankan PHPUnit secara langsung:
 
-- `app/Http/Controllers/` — controller halaman, autentikasi, dashboard, dan data.
-- `app/Models/` — model pengguna dan berita.
-- `database/migrations/` — struktur tabel.
-- `database/seeders/` — akun demo dan berita contoh.
-- `resources/views/` — template Blade.
-- `routes/web.php` — rute halaman website.
-- `routes/auth.php` — rute autentikasi.
+```powershell
+php artisan test --compact
+```
+
+Pengujian mencakup autentikasi, profil, berita, PPDB, manajemen staff, akademik, dan struktur organisasi.
+
+## Perintah Berguna
+
+```powershell
+# Jalankan migrasi
+php artisan migrate
+
+# Reset dan isi ulang database development
+php artisan migrate:fresh --seed
+
+# Jalankan hanya seeder tertentu
+php artisan db:seed --class=UserSeeder
+php artisan db:seed --class=BeritaSeeder
+php artisan db:seed --class=StrukturOrganisasiSeeder
+
+# Bersihkan cache konfigurasi
+php artisan optimize:clear
+
+# Format kode dengan Laravel Pint
+vendor\bin\pint
+
+# Build aset production
+npm run build
+```
+
+## Struktur Direktori
+
+```text
+laravel/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/       # Controller halaman dan fitur
+│   │   ├── Middleware/        # Pembatasan akses berdasarkan peran
+│   │   └── Requests/          # Validasi form
+│   └── Models/                # Model data aplikasi
+├── database/
+│   ├── migrations/            # Struktur tabel database
+│   └── seeders/               # Data awal aplikasi
+├── public/
+│   └── images/                # Aset gambar publik
+├── resources/
+│   ├── views/                 # Template Blade
+│   ├── css/                   # Style Tailwind
+│   └── js/                    # Alpine.js dan JavaScript aplikasi
+├── routes/
+│   ├── web.php                # Rute aplikasi
+│   └── auth.php               # Rute autentikasi
+└── tests/                     # Pengujian Laravel
+```
+
+## Deployment Singkat
+
+Untuk deployment production:
+
+1. Gunakan database yang didukung dan tidak sekadar SQLite bila trafik tinggi.
+2. Atur `APP_ENV=production`, `APP_DEBUG=false`, dan `APP_URL` sesuai domain.
+3. Jalankan `composer install --optimize-autoloader --no-dev`.
+4. Jalankan `npm ci` lalu `npm run build`.
+5. Jalankan `php artisan migrate --force`.
+6. Jalankan `php artisan optimize`.
+7. Buat symbolic link storage melalui `php artisan storage:link`.
+8. Hapus atau ubah semua akun dan kredensial demo.
+9. Pastikan direktori `storage` dan `bootstrap/cache` dapat ditulis oleh web server.
+
+## Pemecahan Masalah
+
+### `Vite manifest not found`
+
+Jalankan `npm install` lalu `npm run build`. Untuk development aktifkan `npm run dev` secara bersamaan dengan `php artisan serve`.
+
+### Koneksi database gagal
+
+Pastikan file `database/database.sqlite` sudah ada dan konfigurasi `.env` menggunakan `DB_CONNECTION=sqlite`.
+
+### Halaman menampilkan error permission
+
+Pada Linux atau lingkungan server, pastikan direktori `storage` dan `bootstrap/cache` dapat ditulis oleh web server.
+
+## Lisensi
+
+Proyek ini menggunakan lisensi MIT sebagaimana ditetapkan pada kerangka Laravel, kecuali lisensi khusus ditambahkan oleh pemilik repository.
