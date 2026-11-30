@@ -92,7 +92,7 @@
                             <a href="{{ route('admin.siswa.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-users mr-3"></i> Manajemen Siswa</a>
                             <a href="{{ route('admin.berita.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-newspaper mr-3"></i> Manajemen Berita</a>
                             <a href="{{ route('admin.ppdb.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-user-graduate mr-3"></i> Pendaftar PPDB</a>
-                            <a href="{{ route('admin.guru.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-chalkboard-teacher mr-3"></i> Data Guru</a>
+                            <a href="{{ route('admin.guru.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-chalkboard-teacher mr-3"></i> Manajemen Guru</a>
                             <a href="{{ route('admin.staff.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-id-badge mr-3"></i> Manajemen Staf</a>
                             <a href="{{ route('profil.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-building mr-3"></i> Profil Sekolah</a>
                             <a href="{{ route('admin.struktur-organisasi.index') }}" class="sidebar-item block px-4 py-3 rounded-lg text-gray-700"><i class="fas fa-sitemap mr-3"></i> Struktur Organisasi</a>

@@ -8,6 +8,16 @@ use App\Models\User;
 
 class DashboardController extends Controller
 {
+    private const WEEKDAYS = [
+        1 => 'Senin',
+        2 => 'Selasa',
+        3 => 'Rabu',
+        4 => 'Kamis',
+        5 => 'Jumat',
+        6 => 'Sabtu',
+        7 => 'Minggu',
+    ];
+
     /**
      * Tampilkan halaman dashboard.
      *
@@ -17,6 +27,9 @@ class DashboardController extends Controller
     {
         if (auth()->user()->role === 'staff') {
             return redirect()->route('staff.dashboard');
+        }
+        if (auth()->user()->role === 'siswa') {
+            return $this->siswaDashboard();
         }
 
         $stats = [
@@ -52,8 +65,13 @@ class DashboardController extends Controller
             'total_berita' => Berita::where('status', 'published')->count(),
         ];
         $recentBerita = Berita::with('user')->where('status', 'published')->latest()->take(5)->get();
+        $classroom = auth()->user()->classroom;
+        $studentSchedules = $classroom
+            ? $classroom->schedules()->with('teacher')->orderBy('weekday')->orderBy('starts_at')->get()
+            : collect();
+        $weekdays = self::WEEKDAYS;
 
-        return view('dashboard', compact('stats', 'recentBerita'));
+        return view('dashboard', compact('stats', 'recentBerita', 'classroom', 'studentSchedules', 'weekdays'));
     }
 
     public function staffDashboard()

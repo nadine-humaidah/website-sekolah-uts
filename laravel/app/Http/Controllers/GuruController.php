@@ -14,7 +14,8 @@ class GuruController extends Controller
         if (request('search')) {
             $query->where(function ($search) {
                 $search->where('name', 'like', '%' . request('search') . '%')
-                    ->orWhere('email', 'like', '%' . request('search') . '%');
+                    ->orWhere('email', 'like', '%' . request('search') . '%')
+                    ->orWhere('nip', 'like', '%' . request('search') . '%');
             });
         }
         $guru = $query->paginate(10)->withQueryString();
@@ -32,6 +33,7 @@ class GuruController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
+            'nip' => ['nullable', 'string', 'max:30', 'unique:users,nip'],
         ]);
         $data['role'] = 'guru';
         User::create($data);
@@ -52,6 +54,7 @@ class GuruController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($guru->id)],
             'password' => ['nullable', 'string', 'min:8'],
+            'nip' => ['nullable', 'string', 'max:30', Rule::unique('users', 'nip')->ignore($guru->id)],
         ]);
         if (empty($data['password'])) {
             unset($data['password']);

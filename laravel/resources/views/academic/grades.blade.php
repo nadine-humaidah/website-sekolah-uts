@@ -5,10 +5,23 @@
 @section('content')
 <div class="mx-auto max-w-6xl space-y-8">
     <header><h1 class="text-2xl font-bold">Input Nilai Siswa</h1><p class="mt-1 text-sm text-gray-600">Nilai disimpan per mata pelajaran, semester, dan tahun ajaran.</p></header>
-    <form action="{{ route('academic.grades.store') }}" method="POST" class="school-card grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+    <form action="{{ route('academic.grades.store') }}" method="POST" class="school-card grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3" id="gradeForm">
         @csrf
+        <label class="text-sm font-medium">Kelas
+            <select name="classroom_id" id="classroomSelect" required class="mt-1 w-full rounded-lg border-gray-300">
+                <option value="">Pilih kelas</option>
+                @foreach($classrooms as $classroom)
+                    <option value="{{ $classroom->id }}" @selected(old('classroom_id') == $classroom->id)>{{ $classroom->name }}</option>
+                @endforeach
+            </select>
+        </label>
         <label class="text-sm font-medium">Siswa
-            <select name="student_id" required class="mt-1 w-full rounded-lg border-gray-300"><option value="">Pilih siswa</option>@foreach($students as $student)<option value="{{ $student->id }}" @selected(old('student_id') == $student->id)>{{ $student->name }}{{ $student->classroom ? ' — '.$student->classroom->name : '' }}</option>@endforeach</select>
+            <select name="student_id" id="studentSelect" required class="mt-1 w-full rounded-lg border-gray-300">
+                <option value="">Pilih siswa</option>
+                @foreach($students as $student)
+                    <option value="{{ $student->id }}" data-classroom-id="{{ $student->classroom_id }}" @selected(old('student_id') == $student->id)>{{ $student->name }}</option>
+                @endforeach
+            </select>
         </label>
         <label class="text-sm font-medium">Mata pelajaran<input name="subject" value="{{ old('subject') }}" required maxlength="100" class="mt-1 w-full rounded-lg border-gray-300"></label>
         <label class="text-sm font-medium">Semester<select name="semester" required class="mt-1 w-full rounded-lg border-gray-300"><option value="1">Semester 1</option><option value="2">Semester 2</option></select></label>
@@ -27,4 +40,26 @@
         <div class="p-4">{{ $grades->links() }}</div>
     </section>
 </div>
+<script>
+    const classroomSelect = document.getElementById('classroomSelect');
+    const studentSelect = document.getElementById('studentSelect');
+
+    function filterStudentsByClassroom() {
+        const classroomId = classroomSelect.value;
+        const selectedOption = studentSelect.options[studentSelect.selectedIndex];
+
+        Array.from(studentSelect.options).forEach((option) => {
+            if (option.value) {
+                option.hidden = !classroomId || option.dataset.classroomId !== classroomId;
+            }
+        });
+
+        if (selectedOption.value && selectedOption.dataset.classroomId !== classroomId) {
+            studentSelect.value = '';
+        }
+    }
+
+    classroomSelect.addEventListener('change', filterStudentsByClassroom);
+    filterStudentsByClassroom();
+</script>
 @endsection

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Classroom;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,7 +26,15 @@ class SiswaController extends Controller
 
     public function create()
     {
-        return view('siswa.form', ['title' => 'Tambah Siswa', 'action' => route('admin.siswa.store'), 'siswa' => null, 'staffRoutes' => false]);
+        $classrooms = Classroom::orderBy('name')->get();
+
+        return view('siswa.form', [
+            'title' => 'Tambah Siswa',
+            'action' => route('admin.siswa.store'),
+            'siswa' => null,
+            'staffRoutes' => false,
+            'classrooms' => $classrooms,
+        ]);
     }
 
     public function store(Request $request)
@@ -34,6 +43,8 @@ class SiswaController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
+            'nisn' => ['nullable', 'digits:10', 'unique:users,nisn'],
+            'classroom_id' => ['nullable', 'exists:classrooms,id'],
         ]);
         $data['role'] = 'siswa';
         User::create($data);
@@ -46,7 +57,7 @@ class SiswaController extends Controller
         abort_unless($siswa->role === 'siswa', 404);
         $staffRoutes = auth()->user()->role === 'staff';
         $action = route($staffRoutes ? 'staff.siswa.update' : 'admin.siswa.update', $siswa);
-        $classrooms = \App\Models\Classroom::orderBy('name')->get();
+        $classrooms = Classroom::orderBy('name')->get();
 
         return view('siswa.form', compact('siswa', 'staffRoutes', 'action', 'classrooms') + ['title' => 'Edit Siswa']);
     }

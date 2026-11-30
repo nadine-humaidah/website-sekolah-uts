@@ -147,11 +147,13 @@ class AcademicController extends Controller
     {
         $studentQuery = User::where('role', 'siswa')->with('classroom');
         $gradeQuery = Grade::with('student.classroom');
+        $classroomQuery = Classroom::query();
         if (auth()->user()->role === 'guru') {
             $assignments = ClassSchedule::where('teacher_id', auth()->id())
                 ->get(['classroom_id', 'subject']);
             $classroomIds = $assignments->pluck('classroom_id')->unique();
             $studentQuery->whereIn('classroom_id', $classroomIds);
+            $classroomQuery->whereIn('id', $classroomIds);
             if ($assignments->isEmpty()) {
                 $gradeQuery->whereRaw('1 = 0');
             } else {
@@ -167,18 +169,21 @@ class AcademicController extends Controller
             }
         }
         $students = $studentQuery->orderBy('name')->get();
+        $classrooms = $classroomQuery->orderBy('name')->get();
         $grades = $gradeQuery->latest()->paginate(20);
 
-        return view('academic.grades', compact('students', 'grades'));
+        return view('academic.grades', compact('students', 'classrooms', 'grades'));
     }
 
     public function storeGrade(Request $request)
     {
         $data = $request->validate([
+            'classroom_id' => ['required', 'exists:classrooms,id'],
             'student_id' => [
                 'required',
-                Rule::exists('users', 'id')->where(function ($query) {
+                Rule::exists('users', 'id')->where(function ($query) use ($request) {
                     $query->where('role', 'siswa');
+                    $query->where('classroom_id', $request->input('classroom_id'));
                     if (auth()->user()->role === 'guru') {
                         $query->whereIn('classroom_id', ClassSchedule::where('teacher_id', auth()->id())->select('classroom_id'));
                     }
@@ -191,7 +196,7 @@ class AcademicController extends Controller
         ]);
         $data['teacher_id'] = auth()->id();
         if (auth()->user()->role === 'guru' && !ClassSchedule::where('teacher_id', auth()->id())
-            ->where('classroom_id', User::findOrFail($data['student_id'])->classroom_id)
+            ->where('classroom_id', $data['classroom_id'])
             ->where('subject', $data['subject'])
             ->exists()) {
             abort(403, 'Anda hanya dapat menginput nilai untuk mata pelajaran dan kelas yang ditugaskan.');
@@ -212,14 +217,15 @@ class AcademicController extends Controller
 
     public function reportCard()
     {
-        $grades = Grade::where('student_id', auth()->id())
+        $student = auth()->user()->loadMissing('classroom');
+        $grades = Grade::where('student_id', $student->id)
             ->orderByDesc('academic_year')
             ->orderBy('semester')
             ->orderBy('subject')
             ->get()
             ->groupBy(fn (Grade $grade) => $grade->academic_year.'|'.$grade->semester);
 
-        return view('academic.report-card', compact('grades'));
+        return view('academic.report-card', compact('student', 'grades'));
     }
 
     public function studentSchedule()

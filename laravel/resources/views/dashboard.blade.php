@@ -12,25 +12,25 @@
 
     @if(auth()->user()->role === 'admin')
         <div class="mb-8 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
-            <a href="{{ route('admin.siswa.create') }}" class="school-card p-5 flex items-center gap-4">
-                <span class="rounded-xl bg-green-100 p-3 text-green-600"><i class="fas fa-user-plus"></i></span>
-                <div><div class="font-bold">Tambah Siswa</div><div class="text-sm text-gray-500">Daftarkan akun siswa baru</div></div>
+            <a href="{{ route('admin.siswa.create') }}" class="school-card flex min-h-44 flex-col items-center justify-between p-5 text-center">
+                <div><div class="font-bold">Tambah Siswa</div><div class="mt-1 text-sm text-gray-500">Daftarkan akun siswa baru</div></div>
+                <span class="mt-4 rounded-xl bg-green-100 p-3 text-green-600"><i class="fas fa-user-plus"></i></span>
             </a>
-            <a href="{{ route('admin.guru.create') }}" class="school-card p-5 flex items-center gap-4">
-                <span class="rounded-xl bg-indigo-100 p-3 text-indigo-600"><i class="fas fa-chalkboard-teacher"></i></span>
-                <div><div class="font-bold">Tambah Guru</div><div class="text-sm text-gray-500">Kelola data pendidik</div></div>
+            <a href="{{ route('admin.guru.create') }}" class="school-card flex min-h-44 flex-col items-center justify-between p-5 text-center">
+                <div><div class="font-bold">Tambah Guru</div><div class="mt-1 text-sm text-gray-500">Kelola data pendidik</div></div>
+                <span class="mt-4 rounded-xl bg-indigo-100 p-3 text-indigo-600"><i class="fas fa-chalkboard-teacher"></i></span>
             </a>
-            <a href="{{ route('admin.berita.create') }}" class="school-card p-5 flex items-center gap-4">
-                <span class="rounded-xl bg-blue-100 p-3 text-blue-600"><i class="fas fa-pen"></i></span>
-                <div><div class="font-bold">Tulis Pengumuman</div><div class="text-sm text-gray-500">Publikasikan informasi terbaru</div></div>
+            <a href="{{ route('admin.berita.create') }}" class="school-card flex min-h-44 flex-col items-center justify-between p-5 text-center">
+                <div><div class="font-bold">Tulis Pengumuman</div><div class="mt-1 text-sm text-gray-500">Publikasikan informasi terbaru</div></div>
+                <span class="mt-4 rounded-xl bg-blue-100 p-3 text-blue-600"><i class="fas fa-pen"></i></span>
             </a>
-            <a href="{{ route('admin.ppdb.index') }}" class="school-card p-5 flex items-center gap-4">
-                <span class="rounded-xl bg-amber-100 p-3 text-amber-600"><i class="fas fa-user-graduate"></i></span>
-                <div><div class="font-bold">Pendaftar PPDB</div><div class="text-sm text-gray-500">Tinjau dan perbarui status</div></div>
+            <a href="{{ route('admin.ppdb.index') }}" class="school-card flex min-h-44 flex-col items-center justify-between p-5 text-center">
+                <div><div class="font-bold">Pendaftar PPDB</div><div class="mt-1 text-sm text-gray-500">Tinjau dan perbarui status</div></div>
+                <span class="mt-4 rounded-xl bg-amber-100 p-3 text-amber-600"><i class="fas fa-user-graduate"></i></span>
             </a>
-            <a href="{{ route('admin.staff.create') }}" class="school-card p-5 flex items-center gap-4">
-                <span class="rounded-xl bg-purple-100 p-3 text-purple-600"><i class="fas fa-id-badge"></i></span>
-                <div><div class="font-bold">Tambah Staf</div><div class="text-sm text-gray-500">Buat akun staf sekolah</div></div>
+            <a href="{{ route('admin.staff.create') }}" class="school-card flex min-h-44 flex-col items-center justify-between p-5 text-center">
+                <div><div class="font-bold">Tambah Staf</div><div class="mt-1 text-sm text-gray-500">Buat akun staf sekolah</div></div>
+                <span class="mt-4 rounded-xl bg-purple-100 p-3 text-purple-600"><i class="fas fa-id-badge"></i></span>
             </a>
         </div>
     @endif
@@ -64,6 +64,45 @@
             <i class="fas fa-arrow-right ml-auto text-gray-400"></i>
         </a>
     </div>
+
+    @if(auth()->user()->role === 'siswa')
+        <section class="school-card mb-8 overflow-hidden">
+            <div class="flex flex-col gap-3 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-900">Jadwal Pelajaran</h2>
+                    <p class="mt-1 text-sm text-gray-500">
+                        {{ $classroom ? 'Kelas '.$classroom->name.' · '.$studentSchedules->count().' jadwal' : 'Kelas belum ditentukan' }}
+                    </p>
+                </div>
+                <a href="{{ route('siswa.academic.schedule') }}" class="inline-flex items-center gap-2 self-start rounded-lg bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-100 sm:self-auto">
+                    Lihat jadwal lengkap <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            @if($studentSchedules->isNotEmpty())
+                <div class="divide-y divide-gray-100 px-5 sm:px-6">
+                    @foreach($studentSchedules->take(5) as $schedule)
+                        <div class="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:gap-5">
+                            <div class="flex shrink-0 items-center gap-2 sm:w-36">
+                                <span class="rounded-lg bg-indigo-50 px-3 py-1.5 text-sm font-semibold text-indigo-700">{{ $weekdays[$schedule->weekday] ?? 'Hari' }}</span>
+                                <span class="text-sm text-gray-600">{{ substr($schedule->starts_at, 0, 5) }}–{{ substr($schedule->ends_at, 0, 5) }}</span>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="font-semibold text-gray-900">{{ $schedule->subject }}</p>
+                                <p class="mt-0.5 text-sm text-gray-500">{{ $schedule->teacher->name ?? 'Guru belum ditentukan' }} · {{ $schedule->room ?? 'Ruang belum ditentukan' }}</p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                @if($studentSchedules->count() > 5)
+                    <div class="px-5 pb-4 text-sm text-gray-500 sm:px-6">Menampilkan 5 dari {{ $studentSchedules->count() }} jadwal.</div>
+                @endif
+            @else
+                <div class="p-6 text-sm text-gray-500">
+                    {{ $classroom ? 'Jadwal pelajaran kelas ini belum tersedia.' : 'Silakan hubungi sekolah untuk penempatan kelas.' }}
+                </div>
+            @endif
+        </section>
+    @endif
 
     <!-- Statistik Cards -->
     @if(auth()->user()->role === 'staff')

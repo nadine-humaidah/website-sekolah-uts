@@ -147,7 +147,12 @@ class StaffAcademicTest extends TestCase
             'status' => 'hadir',
         ]);
 
+        $this->get(route('academic.grades'))
+            ->assertOk()
+            ->assertSee('Pilih kelas')
+            ->assertSee('X IPA 1');
         $this->post(route('academic.grades.store'), [
+            'classroom_id' => $classroom->id,
             'student_id' => $student->id,
             'subject' => 'Matematika',
             'semester' => 1,
@@ -164,6 +169,9 @@ class StaffAcademicTest extends TestCase
         $this->actingAs($student)
             ->get(route('siswa.report-card'))
             ->assertOk()
+            ->assertSee('SMAN Nusantara')
+            ->assertSee('Laporan Hasil Belajar Peserta Didik')
+            ->assertSee('Identitas Peserta Didik')
             ->assertSee('Matematika')
             ->assertSee('92.50');
     }
@@ -185,6 +193,50 @@ class StaffAcademicTest extends TestCase
         $this->actingAs($teacher)
             ->get(route('academic.attendance', $schedule))
             ->assertForbidden();
+    }
+
+    public function test_student_sees_their_class_schedule_on_schedule_page_and_dashboard(): void
+    {
+        $studentClass = Classroom::create(['name' => 'X IPA 1']);
+        $otherClass = Classroom::create(['name' => 'X IPA 2']);
+        $student = User::factory()->create(['role' => 'siswa', 'classroom_id' => $studentClass->id]);
+        $teacher = User::factory()->create(['role' => 'guru']);
+        ClassSchedule::create([
+            'classroom_id' => $studentClass->id,
+            'teacher_id' => $teacher->id,
+            'subject' => 'Matematika',
+            'weekday' => 1,
+            'starts_at' => '08:00',
+            'ends_at' => '09:30',
+            'room' => 'Ruang 1',
+        ]);
+        ClassSchedule::create([
+            'classroom_id' => $otherClass->id,
+            'subject' => 'Pelajaran kelas lain',
+            'weekday' => 1,
+            'starts_at' => '09:30',
+            'ends_at' => '10:30',
+        ]);
+
+        $this->actingAs($student)
+            ->get(route('siswa.academic.schedule'))
+            ->assertOk()
+            ->assertSee('Jadwal Mingguan')
+            ->assertSee('Senin')
+            ->assertSee('Matematika')
+            ->assertSee('Ruang 1')
+            ->assertDontSee('Pelajaran kelas lain');
+
+        $this->get(route('siswa.dashboard'))
+            ->assertOk()
+            ->assertSee('Jadwal Pelajaran')
+            ->assertSee('Matematika')
+            ->assertSee('Lihat jadwal lengkap')
+            ->assertDontSee('Pelajaran kelas lain');
+
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Matematika');
     }
 
     public function test_teacher_grade_list_and_input_are_limited_to_assigned_classes_and_subjects(): void
@@ -220,6 +272,7 @@ class StaffAcademicTest extends TestCase
 
         $this->actingAs($teacher)
             ->post(route('academic.grades.store'), [
+                'classroom_id' => $classroom->id,
                 'student_id' => $student->id,
                 'subject' => 'Fisika',
                 'semester' => 1,
@@ -229,6 +282,28 @@ class StaffAcademicTest extends TestCase
             ->assertForbidden();
 
         $this->assertDatabaseMissing('grades', ['student_id' => $student->id, 'subject' => 'Fisika']);
+    }
+
+    public function test_grade_input_requires_student_to_belong_to_selected_class(): void
+    {
+        $staff = User::factory()->create(['role' => 'staff']);
+        $classroom = Classroom::create(['name' => 'X IPA 4']);
+        $otherClassroom = Classroom::create(['name' => 'XI IPA 4']);
+        $student = User::factory()->create(['role' => 'siswa', 'classroom_id' => $classroom->id]);
+
+        $this->actingAs($staff)
+            ->from(route('academic.grades'))
+            ->post(route('academic.grades.store'), [
+                'classroom_id' => $otherClassroom->id,
+                'student_id' => $student->id,
+                'subject' => 'Biologi',
+                'semester' => 1,
+                'academic_year' => '2026-2027',
+                'score' => 77,
+            ])
+            ->assertSessionHasErrors('student_id');
+
+        $this->assertDatabaseMissing('grades', ['student_id' => $student->id]);
     }
 
     public function test_teacher_without_assignments_cannot_view_any_grade_records(): void
