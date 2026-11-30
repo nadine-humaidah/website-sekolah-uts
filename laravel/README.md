@@ -31,12 +31,12 @@ Website Sekolah SMAN Nusantara adalah aplikasi portal sekolah yang menyediakan i
 
 | Peran | Fitur |
 | --- | --- |
-| **Admin** | Mengelola guru, siswa, staff, berita, struktur organisasi, dan data PPDB |
-| **Staff** | Mengelola PPDB, siswa, struktur organisasi, jadwal akademik, kelas, berita, dan presensi |
+| **Admin** | Mengelola guru (termasuk NIP), siswa (termasuk NISN dan kelas), staff, berita, struktur organisasi, dan data PPDB |
+| **Staff** | Mengelola PPDB, data NISN dan kelas siswa, struktur organisasi, kelas, jadwal akademik, berita, dan presensi |
 | **Guru** | Melihat jadwal mengajar, mengisi presensi, dan memasukkan nilai |
-| **Siswa** | Melihat jadwal pelajaran, data nilai, dan rapor yang dapat dicetak |
+| **Siswa** | Melihat jadwal mingguan di dashboard dan halaman jadwal, data nilai, serta rapor siap cetak |
 
-Fitur akademik mencakup pengelolaan kelas, jadwal per kelas, presensi siswa, nilai mata pelajaran per semester, serta laporan rapor siswa.
+Fitur akademik mencakup pengelolaan kelas dan jadwal per kelas, presensi siswa, serta nilai mata pelajaran per semester. NIP guru bersifat opsional dan unik. Data siswa mendukung NISN 10 digit dan penempatan kelas. Rapor disusun per tahun ajaran dan semester, menampilkan identitas sekolah dan siswa, rincian nilai serta rata-rata, dan dapat dicetak dengan format A4.
 
 ## Teknologi
 
@@ -159,15 +159,21 @@ php artisan storage:link
 > [!CAUTION]
 > `migrate:fresh` menghapus seluruh data pada database tujuan. Gunakan hanya pada database development.
 
+Untuk menerapkan migrasi baru setelah memperbarui aplikasi tanpa menghapus data yang sudah ada, jalankan:
+
+```powershell
+php artisan migrate
+```
+
 ## Alur Penggunaan
 
 1. Buka halaman utama untuk melihat profil, berita, dan PPDB.
 2. Isi formulir PPDB sebagai calon peserta didik.
 3. Admin atau staff memeriksa dan memperbarui status pendaftaran.
-4. Admin mengelola akun guru, siswa, dan staff.
-5. Staff mengatur kelas dan jadwal akademik.
+4. Admin mengelola akun guru dan NIP, serta membuat atau memperbarui data siswa termasuk NISN dan kelas.
+5. Staff membuat kelas, menyusun jadwal akademik, dan mengelola data siswa yang menjadi kewenangannya.
 6. Guru mengisi presensi dan nilai.
-7. Siswa melihat jadwal, nilai, serta mencetak rapor dari browser.
+7. Siswa melihat jadwal mingguan melalui dashboard atau halaman jadwal, melihat nilai, lalu mencetak rapor A4 dari browser.
 
 ## Rute Utama
 
@@ -181,13 +187,16 @@ php artisan storage:link
 | Dashboard Utama | `/dashboard` |
 | Dashboard Guru | `/guru/dashboard` |
 | Jadwal Guru | `/guru/jadwal` |
+| Manajemen Guru | `/admin/guru` |
+| Manajemen Siswa | `/admin/siswa` |
 | Dashboard Siswa | `/siswa/dashboard` |
 | Jadwal Siswa | `/siswa/jadwal` |
 | Rapor Siswa | `/siswa/rapor` |
 | Dashboard Staff | `/staff/dashboard` |
 | Kelola PPDB | `/staff/ppdb` |
 | Jadwal Akademik | `/staff/akademik/jadwal` |
-| Input Presensi/Nilai | `/akademik/nilai` |
+| Input Nilai | `/akademik/nilai` |
+| Presensi Kelas | `/akademik/jadwal/{schedule}/presensi` |
 
 ## Pengujian
 
