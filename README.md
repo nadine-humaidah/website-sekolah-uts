@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="public/images/logo-sman-nusantara.png" width="180" alt="Logo SMAN Nusantara">
+<img src="laravel/public/images/logo-sman-nusantara.png">
 
 **Portal informasi dan manajemen sekolah berbasis Laravel**
 
