@@ -6,7 +6,7 @@ Panduan instalasi dan menjalankan aplikasi tersedia di [`laravel/README.md`](lar
 
 ## Ringkasan
 
-- Backend: Laravel 12 dan PHP 8.2+
-- Frontend: Blade, Tailwind CSS, dan Vite
-- Dependensi PHP dan JavaScript dikunci di `laravel/composer.lock` dan `laravel/package-lock.json`
+- Backend: Laravel 12 dan PHP 8.2+;
+- Frontend: Blade, Tailwind CSS, dan Vite;
+- Dependensi PHP dan JavaScript dikunci di `laravel/composer.lock` dan `laravel/package-lock.json`;
 - Konfigurasi lokal dibuat dari `laravel/.env.example`; jangan unggah file `.env` karena berisi konfigurasi rahasia lokal.
