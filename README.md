@@ -1,12 +1,25 @@
 # Website Sekolah SMAN Nusantara
 
-Source code aplikasi Laravel ada di folder [`laravel/`](laravel/). Buka folder tersebut untuk melihat controller, model, migration, halaman, route, dan test aplikasi.
+Website sekolah berbasis Laravel untuk mengelola informasi dan layanan akademik SMAN Nusantara.
 
-Panduan instalasi dan menjalankan aplikasi tersedia di [`laravel/README.md`](laravel/README.md).
+## Teknologi
 
-## Ringkasan
+- Laravel 12
+- PHP 8.2+
+- Blade
+- Tailwind CSS
+- Vite
+- SQLite atau database lain yang didukung Laravel
 
-- Backend: Laravel 12 dan PHP 8.2+;
-- Frontend: Blade, Tailwind CSS, dan Vite;
-- Dependensi PHP dan JavaScript dikunci di `laravel/composer.lock` dan `laravel/package-lock.json`;
-- Konfigurasi lokal dibuat dari `laravel/.env.example`; jangan unggah file `.env` karena berisi konfigurasi rahasia lokal.
+## Struktur Proyek
+
+Kode aplikasi utama berada di folder [`laravel/`](laravel/).
+
+```text
+laravel/
+├── app/          # Controller, model, dan logika aplikasi
+├── database/     # Migration dan seeder
+├── resources/    # Blade, CSS, dan JavaScript
+├── routes/       # Definisi route
+├── tests/        # Pengujian aplikasi
+└── README.md     # Dokumentasi instalasi detail
